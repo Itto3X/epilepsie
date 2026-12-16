@@ -42,7 +42,7 @@ h1,h2,h3,p{margin:0}
 h1{text-align:center;font-size:min(20.3vw,30.5svh);font-weight:620;letter-spacing:-.08em;line-height:1.1;position:absolute;top:11.2%;padding:0 .14em .14em .05em;background:linear-gradient(180deg,#fff 26%,#ededf1 51%,#868791 93%);color:transparent;background-clip:text;pointer-events:none}
 .stage{z-index:3;top:0;left:0;will-change:transform}
 #object{width:100%;height:100%;display:block}
-.handle{position:relative;cursor:grab;touch-action:pan-y;z-index:4;user-select:none;outline-offset:0;border-radius:45%}
+.handle{position:relative;cursor:grab;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;z-index:4;user-select:none;outline-offset:0;border-radius:45%}
 .handle:active{cursor:grabbing}
 #start .handle{position:absolute;left:50%;top:55.5%;transform:translate(-50%,-50%);width:min(53vw,68svh);aspect-ratio:1.33}
 .hint{position:absolute;top:82.6%;display:flex;gap:9px;align-items:center;font-size:13px;font-weight:430;color:#bcbcc7;letter-spacing:-.01em}
@@ -594,7 +594,28 @@ dialog[data-view=bio] h3{margin:8px 0 5px;font-size:16px}
  .keypair>div{padding-block:5px}
  .synkey .ionnames{padding-top:4px}
 }
-dialog[data-view=refs]{padding:clamp(22px,3vw,40px)}dialog[data-view=refs] h3{margin-top:19px}dialog[data-view=refs] p{margin-top:12px;line-height:1.45}dialog[data-view=refs] .references a{padding:10px 0}</style>
+dialog[data-view=refs]{padding:clamp(22px,3vw,40px)}dialog[data-view=refs] h3{margin-top:19px}dialog[data-view=refs] p{margin-top:12px;line-height:1.45}dialog[data-view=refs] .references a{padding:10px 0}
+#synvisual{transform:none!important;transition:none;will-change:opacity}
+#synvisual #micro{backface-visibility:hidden}
+@media(pointer:coarse){
+ .handle{border-radius:18%;-webkit-tap-highlight-color:transparent}
+ .handle:before{content:'';position:absolute;inset:-10px;touch-action:none}
+ #moment{touch-action:none;min-height:32px}
+ #pager button,#dismiss,#region button,.switch button,.more{min-height:44px}
+ #pager{gap:12px}
+ .hint{font-size:0}
+ .hint:after{content:'Ziehen zum Drehen · Doppeltippen zum Zurücksetzen';font-size:clamp(11px,1.55vw,15px)}
+ #medizin:has(.switch button:not(:first-child)[aria-pressed=true]) .handle{pointer-events:none}
+}
+@media(pointer:coarse) and (min-width:761px) and (max-aspect-ratio:9/10){
+ #synapsen .layout{gap:8px}
+ #synapsen h2{font-size:clamp(32px,4.6vw,46px);margin-top:8px}
+ #synapsen .switch,.synbuttons,.synkey,#synapsen .change p{margin-top:10px}
+ #synvisual #micro{max-height:32svh}
+ .synkey .ionnames{grid-template-columns:repeat(4,auto)}
+ .synkey{font-size:14px}
+}
+</style>
 </head>
 <body>
 <div id="ambient"></div>
@@ -638,7 +659,7 @@ dialog[data-view=refs]{padding:clamp(22px,3vw,40px)}dialog[data-view=refs] h3{ma
   <aside class="synkey" aria-label="Legende">
   <div class="keypair"><div><strong>● &nbsp;Glutamat</strong>AMPA-Rezeptor<br>Na⁺ ↓ &nbsp; K⁺ ↑ &nbsp; · &nbsp; EPSP ↗</div><div><strong>■ &nbsp;GABA</strong>GABA-Rezeptor<br>Cl⁻ ↓ &nbsp; · &nbsp; IPSP ↘</div></div>
   <div class="ionnames"><span><b>Ca²⁺</b> Calcium</span><span><b>Na⁺</b> Natrium</span><span><b>K⁺</b> Kalium</span><span><b>Cl⁻</b> Chlorid</span></div>
-<div class="ionhint">↓ hinein &nbsp; ↑ hinaus &nbsp; · &nbsp; + positiv &nbsp; − negativ</div>
+<div class="ionhint">Ionen &nbsp; · &nbsp; ↓ hinein &nbsp; ↑ hinaus &nbsp; · &nbsp; + positiv &nbsp; − negativ</div>
 </aside>
  </div>
  <div class="visual" id="synvisual">
@@ -655,7 +676,7 @@ dialog[data-view=refs]{padding:clamp(22px,3vw,40px)}dialog[data-view=refs] h3{ma
   <div class="switch" aria-label="Anfallsform auswählen" role="group"><button>Fokal</button><button>Generalisiert</button></div>
  <div id="region" role="group" aria-label="Fokale Beispiele"><button aria-pressed="true">Bewegung</button><button aria-pressed="false">Sehen</button></div>
   <div aria-live="polite" class="change"></div>
-  <button class="more" data-dialog="cases"><span data-icon="plus"></span>Beispiele aus dem Unterricht</button>
+  <button class="more" data-dialog="cases"><span data-icon="plus"></span>Beispiele</button>
  </div>
  <div class="visual"><div class="handle" tabindex="0" role="group" aria-label="Anfallsbeginn von oben, mit Pfeiltasten drehen und mit Eingabe zurücksetzen"></div>
  <div class="eeg"><canvas width="1040" height="226"></canvas><div></div><button data-dialog="readout" class="key">EEG lesen <span data-icon="plus"></span></button></div>
@@ -718,11 +739,10 @@ dialog[data-view=refs]{padding:clamp(22px,3vw,40px)}dialog[data-view=refs] h3{ma
 <p>Diese winzigen Durchgänge in der Zellmembran lassen geladene Teilchen passieren. Veränderte Kanäle können Nervenzellen leichter erregbar machen oder hemmende Zellen schwächen.</p>
 </template>
 <template id="cases">
-<div class="tag">Beobachten</div><h2>Was fällt euch auf?</h2>
-<p>Überlegt gemeinsam, bevor ihr aufklappt.</p>
+<h2>Beispiele</h2>
 <details><summary>Lea hält beim Schreiben kurz inne.</summary><p>Sie reagiert ein paar Sekunden lang nicht und schreibt dann weiter. Das könnte eine <strong>Absence</strong> sein, ein generalisierter Anfall mit kurzer Bewusstseinspause.</p></details>
 <details><summary>Sami riecht Rauch, den sonst niemand riecht.</summary><p>Ein ungewohnter Geruch kann bei einem <strong>fokalen Anfall</strong> auftreten. Dabei kann das Bewusstsein erhalten bleiben.</p></details>
-<details><summary>Woran erkennt man einen tonisch-klonischen Anfall?</summary><p>Die Person verliert das Bewusstsein. Der Körper versteift sich, dann folgen rhythmische Zuckungen. Ein solcher Anfall kann generalisiert beginnen oder sich aus einem fokalen Anfall entwickeln.</p></details><p>Solche Beobachtungen allein reichen für eine Diagnose nicht aus. Auch andere Ursachen sind möglich.</p>
+<details><summary>Eine Person stürzt und beginnt zu krampfen.</summary><p>Bei einem <strong>tonisch-klonischen Anfall</strong> verliert die Person das Bewusstsein. Zuerst versteifen sich die Muskeln (tonisch), danach zucken sie rhythmisch (klonisch).</p></details><p>Solche Beobachtungen allein reichen für eine Diagnose nicht aus. Auch andere Ursachen sind möglich.</p>
 </template>
 <template id="wear">
 <div class="tag">Forschung</div>
@@ -747,29 +767,31 @@ dialog[data-view=refs]{padding:clamp(22px,3vw,40px)}dialog[data-view=refs] h3{ma
  </div>
 </div>
 <div class="ionnames"><span><b>Ca²⁺</b> Calcium</span><span><b>Na⁺</b> Natrium</span><span><b>K⁺</b> Kalium</span><span><b>Cl⁻</b> Chlorid</span></div>
-<div class="ionhint">↓ hinein &nbsp; ↑ hinaus &nbsp; · &nbsp; + positiv &nbsp; − negativ</div>
+<div class="ionhint">Ionen &nbsp; · &nbsp; ↓ hinein &nbsp; ↑ hinaus &nbsp; · &nbsp; + positiv &nbsp; − negativ</div>
 <details><summary>Aufbau der Synapse</summary>
-<p><strong>Endknöpfchen</strong> · Das Ende der sendenden Nervenzelle oben im Bild. Seine Grenze zum Spalt heißt <strong>präsynaptische Membran</strong>.</p>
+<p><strong>Endknöpfchen</strong> · Das Ende der sendenden Nervenzelle oben im Bild.</p>
+<p><strong>Präsynaptische Membran</strong> · Die Grenze des Endknöpfchens zum synaptischen Spalt. Hier werden Botenstoffe freigesetzt.</p>
 <p><strong>Calciumkanäle</strong> · Die gelben Kanäle lassen Calciumionen (Ca²⁺) ins Endknöpfchen strömen.</p>
-<p><strong>Vesikel</strong> · Kleine Bläschen mit Botenstoffen. Die Vesikelmembran verschmilzt mit der präsynaptischen Membran und die Botenstoffe werden frei.</p>
+<p><strong>Vesikel</strong> · Sie speichern Botenstoffe im Endknöpfchen. Verschmilzt ein Vesikel mit der präsynaptischen Membran, gelangen die Botenstoffe in den Spalt.</p>
 <p><strong>Synaptischer Spalt</strong> · Der schmale Zwischenraum, durch den die Botenstoffe zur nächsten Zelle gelangen.</p>
 <p><strong>Postsynaptische Membran</strong> · Sie begrenzt die empfangende Zelle unten im Bild zum Spalt hin. In ihr sitzen die Rezeptoren.</p>
 <p><strong>Rezeptoren</strong> · Proteine, an die passende Botenstoffe binden. Im Modell öffnen sich dadurch Ionenkanäle.</p>
-<p><strong>Proteinschicht</strong> · Direkt unter der postsynaptischen Membran liegen viele Proteine dicht beieinander. In der Großhirnrinde ist diese Schicht an erregenden Synapsen oft dicker als an hemmenden. Die Membran selbst bleibt gleich dick.</p>
+<p><strong>Ionen</strong> · Elektrisch geladene Teilchen. Calcium (Ca²⁺), Natrium (Na⁺) und Kalium (K⁺) sind hier positiv geladen, Chlorid (Cl⁻) negativ. Die Pfeile zeigen, in welche Richtung sie durch einen Kanal strömen.</p>
+<p><strong>AMPA-Rezeptor</strong> · Ein Rezeptor für Glutamat in der postsynaptischen Membran. Bindet Glutamat, öffnet sich der Kanal für Natrium- und Kaliumionen.</p>
 </details>
 <details><summary>Spannung und Wirkung</summary>
-<p><strong>Membranspannung</strong> · Der Spannungsunterschied zwischen Zellinnerem und Umgebung. Die waagerechte Linie zeigt das Ruhepotenzial. Die gestrichelte Kurve zeigt den erwarteten Verlauf.</p>
+<p><strong>Membranspannung</strong> · Der Spannungsunterschied zwischen Zellinnerem und Umgebung.</p>
 <p><strong>EPSP</strong> · Erregendes postsynaptisches Potenzial. Die Spannung nähert sich der Schwelle für einen neuen Impuls.</p>
 <p><strong>IPSP</strong> · Hemmendes postsynaptisches Potenzial. Hier entfernt sich die Spannung von der Schwelle.</p>
 </details>
 <details><summary>Signalübertragung im Detail</summary>
 
-<h3>Gemeinsamer Anfang</h3><p>Das Aktionspotenzial verändert die Spannung am Endknöpfchen. Calciumkanäle öffnen sich. Einströmendes Ca²⁺ lässt ein Bläschen mit der Zellmembran verschmelzen. Es setzt seinen Botenstoff frei.</p>
+<h3>Gemeinsamer Anfang</h3><p>Das Aktionspotenzial verändert die Spannung am Endknöpfchen. Calciumkanäle öffnen sich. Calciumionen strömen ein. Dadurch verschmilzt ein Vesikel mit der präsynaptischen Membran und setzt Botenstoffe frei.</p>
 <h3>Glutamat am AMPA-Rezeptor</h3><p>Der Botenstoff bindet außen und öffnet einen Kanal. Bei einer typischen Ruhespannung gelangt mehr Na⁺ hinein als K⁺ hinaus. Das Zellinnere wird weniger negativ. Dieses kleine erregende Signal heißt EPSP.</p>
 <h3>Hemmung durch GABA</h3><p>Im gezeigten Beispiel einer reifen Nervenzelle fließt Cl⁻ hinein. Das Zellinnere wird etwas negativer. So entsteht ein hemmendes Signal, ein IPSP. GABA kann auch erregende Ströme abschwächen, ohne die Spannung stark zu verändern.</p>
 <h3>Wann entsteht ein neuer Impuls?</h3><p>Die Wirkung vieler Synapsen summiert sich. Erst wenn die Spannung am Anfang des Axons die Schwelle erreicht, entsteht ein neues Aktionspotenzial. Überwiegt in einem Netzwerk die Erregung zu stark, kann das einen Anfall begünstigen.</p>
 <p>Das Modell vergleicht zwei verschiedene Synapsen in Zeitlupe. Größen, Teilchenzahlen und Zeitabstände sind vereinfacht.</p>
-<div class="references"><a href="https://www.ncbi.nlm.nih.gov/books/NBK2510/">American Epilepsy Society · Synapsen und Botenstoffe</a><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11026665/">Frontiers in Neuroanatomy · Proteinschichten an Synapsen</a><a href="https://www.ncbi.nlm.nih.gov/books/NBK98206/">NCBI Bookshelf · Chlorid und die Wirkung von GABA</a></div></details>
+<div class="references"><a href="https://www.ncbi.nlm.nih.gov/books/NBK2510/">American Epilepsy Society · Synapsen und Botenstoffe</a><a href="https://www.ncbi.nlm.nih.gov/books/NBK11117/">Neuroscience · EPSP und IPSP</a><a href="https://www.ncbi.nlm.nih.gov/books/NBK98206/">NCBI Bookshelf · Chlorid und die Wirkung von GABA</a></div></details>
 </template>
 <template id="refs">
 <div class="tag">Biologie · Klasse 10</div>
@@ -1124,7 +1146,7 @@ function interrupt(){
  
  document.documentElement.style.removeProperty('scroll-snap-type');flight=null
 }
-for(let event of ['touchstart','wheel','pointerdown','resize'])addEventListener(event,interrupt,{passive:true});
+for(let event of ['touchstart','wheel','pointerdown'])addEventListener(event,interrupt,{passive:true});
 function flyTo(i){
  const from=scrollY,dist=sections[i].getBoundingClientRect().top,ms=(i===2&&current===1||i===1&&current===2)?1240:i===0||i===1?1160:1000;
  document.documentElement.style.scrollSnapType='none';
@@ -1144,7 +1166,7 @@ function goTo(i){
  interrupt();
  i=clamp(i,0,7);
  const skip=Math.abs(i-current)>1;
- if(!paused&&!skip&&innerWidth>900&&Math.abs(sections[i].getBoundingClientRect().top)>innerHeight*.44)flyTo(i);else sections[i].scrollIntoView({behavior:skip?'instant':behavior(),block:'start'});
+ if(!paused&&!skip&&innerWidth>900&&!matchMedia('(pointer:coarse)').matches&&Math.abs(sections[i].getBoundingClientRect().top)>innerHeight*.44)flyTo(i);else sections[i].scrollIntoView({behavior:skip?'instant':behavior(),block:'start'});
  if(skip){dirty=true;paint(0);animateIn(sections[i],1,650);if(!stage.hidden)animateIn(stage,-1,680)}
  if(document.activeElement.closest('.handle,nav'))document.activeElement.blur()
 }
@@ -1303,16 +1325,33 @@ addEventListener('keydown',e=>{
 
 handles.forEach((h,i)=>{
  if(!h)return;
+ let tap=null;
  h.onpointerdown=e=>{
-  if(e.button!==0)return;
-  h.setPointerCapture(e.pointerId);drag={i,x:e.clientX,y:e.clientY,a:angles[i].slice(),w:h.offsetWidth};if(e.pointerType=='mouse')e.preventDefault()
+  if(e.button!==0||drag||!e.isPrimary||i===4&&selected.medizin)return;
+  h.setPointerCapture(e.pointerId);
+  drag={id:e.pointerId,i,x:e.clientX,y:e.clientY,a:angles[i].slice(),w:h.offsetWidth,moved:false};
+  e.preventDefault()
  };
- h.onlostpointercapture=()=>{drag=null;dirty=true};
+ function finish(e){
+  if(!drag||drag.id!==e.pointerId)return;
+  if(e.type==='pointerup'&&e.pointerType!=='mouse'&&!drag.moved){
+   if(tap&&e.timeStamp-tap.t<650&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<38){
+    angles[i]=[0,0];tap=null
+   }else tap={t:e.timeStamp,x:e.clientX,y:e.clientY}
+  }else tap=null;
+  drag=null;dirty=true
+ }
+ h.onpointerup=h.onpointercancel=h.onlostpointercapture=finish;
  h.ondblclick=()=>{angles[i]=[0,0];dirty=true}
 });
 addEventListener('pointermove',e=>{
  if(drag){
-  let {i,x,y,a,w}=drag;angles[i]=[a[0]+(e.clientX-x)*5/w,a[1]+(e.clientY-y)*4/w];dirty=true
+  if(e.pointerId!==drag.id)return;
+  let {i,x,y,a,w}=drag;
+  const dx=e.clientX-x,dy=e.clientY-y;
+  if(Math.hypot(dx,dy)>5)drag.moved=true;
+  const gain=e.pointerType==='mouse'?5:4.2;
+  angles[i]=[a[0]+dx*gain/w,a[1]+dy*gain*.8/w];dirty=true
  }else if(!paused&&e.pointerType=='mouse'){px=e.clientX/innerWidth-.5;py=e.clientY/innerHeight-.5}
 });
 let el=$('#object');const stage=$('.stage'),bg=$('#field'),mist=$('#ambient');
@@ -1324,16 +1363,21 @@ function renderer(){
 let draw=renderer(),soft=!el.getContext('webgl'),renderSize=0;
 const gfx=el.getContext('webgl'),driver=gfx?.getExtension('WEBGL_debug_renderer_info'),softwareGL=driver&&/SwiftShader|llvmpipe|basic render/i.test(gfx.getParameter(driver.UNMASKED_RENDERER_WEBGL));
 el.addEventListener('webglcontextlost',e=>e.preventDefault());
-el.addEventListener('webglcontextrestored',()=>{draw=getRenderer(el);dirty=true});
+el.addEventListener('webglcontextrestored',()=>{lastStaticFrame=null;draw=getRenderer(el);dirty=true});
 function resize(){
  field();steadyLayout();
  const mw=Math.round(clamp($('#micro').clientWidth*(lowPower?1.18:1.6),496,lowPower?744:1054)/62)*62;
  if(micro.width!==mw){micro.width=mw;micro.height=mw*50/62;previousMicro=-1}
  renderSize=Math.round(Math.min(soft?760:softwareGL?780:1280,Math.max(500,Math.min(innerWidth*.98,innerHeight*.86)*Math.max(1.48,devicePixelRatio))));
- el.width=el.height=renderSize;stage.style.width=stage.style.height=renderSize+'px';dirty=true
+ if(el.width!==renderSize){lastStaticFrame=null;el.width=el.height=renderSize;}stage.style.width=stage.style.height=renderSize+'px';dirty=true
 }
 let timeout;
-addEventListener('resize',()=>{dirty=true;clearTimeout(timeout);timeout=setTimeout(resize,160)});
+let viewW=innerWidth,viewH=innerHeight;
+addEventListener('resize',()=>{
+ if(viewW===innerWidth&&Math.abs(viewH-innerHeight)<125&&matchMedia('(pointer:coarse)').matches)return;
+ viewW=innerWidth;viewH=innerHeight;interrupt();dirty=true;clearTimeout(timeout);
+ timeout=setTimeout(()=>{resize();if(modal.open&&modal.dataset.view==='cases'){modal.style.height='';lockCases()}},160)
+});
 addEventListener('scroll',()=>dirty=true,{passive:true});
 new ResizeObserver(()=>dirty=true).observe($('main'));
 let siteMode=0;
@@ -1506,7 +1550,7 @@ function drawSynapse(dt){
  timeline.value=Math.round(t*1000);timeline.style.setProperty('--pos',(t*100)+'%');
  const phase=t===0?0:t<=.2?1:t<=.4?2:t<=.6?3:t<=.8?4:5;
  const labels=['Zeitlupe · Ziehe am Regler oder sende ein Signal.','Der Impuls erreicht das Endknöpfchen. Calciumkanäle öffnen sich.','Ca²⁺ strömt ein. Ein Vesikel verschmilzt mit der Membran.',inh?'GABA diffundiert durch den Spalt und bindet an GABA-Rezeptoren.':'Glutamat diffundiert durch den Spalt und bindet an AMPA-Rezeptoren.',inh?'Cl⁻ strömt hier hinein. Die Spannung wird negativer.':'Na⁺ strömt hinein, K⁺ hinaus. Die Spannung steigt.',inh?'Hemmung · Ein neuer Impuls ist weniger wahrscheinlich.':'Erregung · Ein neuer Impuls ist wahrscheinlicher.'];
- if(phase!==reported){if(reported===-1)micro.setAttribute('aria-label',inh?'GABA-Synapse mit dünner Proteinschicht. Chlorid strömt hinein, die Spannung sinkt.':'Glutamat-Synapse mit dicker Proteinschicht. Mehr Natrium strömt hinein als Kalium hinaus. Die Spannung steigt.');reported=phase;synText.textContent=labels[phase];timeline.setAttribute('aria-valuetext',labels[phase]);if(!paused)animateIn(synText,1,320)}
+ if(phase!==reported){if(reported===-1)micro.setAttribute('aria-label',inh?'GABA-Synapse. Chlorid strömt hinein, die Spannung sinkt.':'Glutamat-Synapse. Mehr Natrium strömt hinein als Kalium hinaus. Die Spannung steigt.');reported=phase;synText.textContent=labels[phase];timeline.setAttribute('aria-valuetext',labels[phase]);if(!paused)animateIn(synText,1,320)}
  const dpi=micro.width/620;g.setTransform(dpi,0,0,dpi,0,0);g.clearRect(0,0,620,500);
  g.drawImage(filamentLayer(inh),0,0,620,500);
  let ease=(lo,hi)=>smooth((t-lo)/(hi-lo)),pulse=(lo,hi,w)=>ease(lo,lo+w)*(1-ease(hi-w,hi));
@@ -1544,18 +1588,6 @@ function drawSynapse(dt){
   if(Math.abs(x-310)>32*fusion&&Math.abs(Math.abs(x-310)-98)>19)dot(x,y-2,2.1,'#dadff883');
   if(Math.abs(x-310)>123||Math.abs(x-310)<60)dot(x,309,2.1,'#f2f4ff99')
  }
- // The scaffold sits inside the cell. The membrane outline stays the same.
- const depth=inh?5:21;
- g.save();
- const band=grad(168,0,452,0,[[0,tint+'00'],[.11,tint+'99'],[.89,tint+'99'],[1,tint+'00']]);
- pill(168,311,284,depth,depth/2,band);
- for(let j=0;j<(inh?1:4);j++){
-  for(let i=0;i<34;i++){
-   const x=180+i*7.8+3*(j%2), y=313.5+5*j;
-   pill(x,y-1.6,5,3.2,1.6,(i+j)%3===0?tint:'#27274077');
-  }
- }
- g.restore();
  function transmitter(x,y,r){
   if(inh)pill(x-r,y-r,2*r,2*r,.36*r,tint);else dot(x,y,r,tint);
  }
@@ -1617,8 +1649,12 @@ function drawSynapse(dt){
  if(t<.382)text('Synaptischer Spalt',310,262,'#b8bacf');
  text(inh?'GABA':'AMPA',119,360,tint,'center',16);path('M119 341 L194 321',null,tint+'aa');
  text('Rezeptor',119,380,'#d7d7e2','center',15);
- path('M310 '+(311+depth)+'V344',null,tint+'aa',1.25);
- text(inh?'Dünne Proteinschicht':'Dicke Proteinschicht',310,361,tint,'center',15);
+ path('M310 307V334',null,tint+'aa',1.25);
+ text('Postsynaptische',310,349,tint,'center',14);
+ text('Membran',310,365,tint,'center',14);
+ path('M484 179V218',null,'#dcdcf9aa',1.25);
+ text('Präsynaptische',484,156,'#e2e2f4','center',14);
+ text('Membran',484,173,'#e2e2f4','center',14);
  text('Empfangende Zelle',310,383);
  text(ion+' ↓',500,361,charge,'center',18);if(!inh)text('K⁺ ↑',500,383,potassium,'center',18);
  // Draw a preview even before playback and trace the measured interval.
@@ -1803,7 +1839,12 @@ function showShot(key,lit,alpha){
  }
  if(cachedB)cachedB.style.opacity=alpha;
 }
+let lastStaticFrame=null;
 function drawModel(idx,mat,clock,h,env,onset,zoom,scan,scroll){
+ const still=idx===0&&!zoom&&!scan&&matchMedia('(pointer:coarse)').matches;
+ const stamp=still?[renderSize,...mat].join(','):null;
+ if(still&&stamp===lastStaticFrame&&!visiblePose)return;
+ lastStaticFrame=null;
  const active=angles[idx]?.some(x=>Math.abs(x)>.0001);
  const travel=(scroll>0&&scroll<1)||(scroll>3&&scroll<4&&!selected.medizin)||(cameraT<1&&idx===3);
  if((soft||softwareGL)&&(!travel||idx===1&&scroll>=1)&&!active&&!drag){
@@ -1814,6 +1855,7 @@ function drawModel(idx,mat,clock,h,env,onset,zoom,scan,scroll){
   return
  }
  hideShots();
+ lastStaticFrame=stamp;
  draw(mat,1/1.12,clock,h[0]*env,h[1]*env,h[2]*onset,h[3]*env,zoom,scan,h[4])
 }
 
@@ -1841,10 +1883,9 @@ function sceneMotion(rects,h,p){
   n.style.transform='perspective(1200px) translate3d('+x+'px,'+y+'px,0) rotateZ('+rot+'deg) rotateY('+tilt+'deg) scale('+z+')'
  }
  pos('#gehirn .copy',a>0?-a*118:a*150,-a*90,1-.08*a);
- // Keep the focus level while scrolling from the brain into a single synapse.
- const travel=clamp(1-b),drift=1-smooth(travel);
- pos('#synapsen .copy',b>0?42*drift:b*110,b>0?-b*h*.82:-b*55,1-.045*b);
- pos('#synvisual',drift*innerWidth*.46,-Math.max(0,b)*h,1-.32*drift+Math.min(b,0)*.33);
+ // Let the browser move the diagram with the document, without a second vertical transform.
+ const travel=clamp(1-b);
+ $('#synapsen .copy').style.transform='none';
  pos('#anfaelle .copy',-c*100,-c*128,1-c*.13,c*3);
  pos('#medizin .copy',d*117,-d*74,1-.11*d,0,d*-14);
  pos('#alltag .single',0,-e*130,1-.48*e,0,e*14);
@@ -1852,8 +1893,8 @@ function sceneMotion(rects,h,p){
  pos('#hilfe .emergency',f*34,-f*150,1+f*.79,f*11);
  pos('#quiz .single',0,-q*50,1-q*.22,0,q*-18);
  $$('.answers button').forEach((el,k)=>el.style.translate=((k%2?1:-1)*q*150)+'px 0');
- $('#synvisual').style.opacity=b>0?smooth((travel-.29)/.44):1-smooth((-b-.11)/.4);
- $('#synvisual .scrub').style.opacity=$('#synout').style.opacity=1-smooth((b-.02)/.24);
+ $('#synvisual').style.opacity=b>0?smooth((travel-.10)/.60):1-smooth((-b-.11)/.4);
+ $('#synvisual .scrub').style.opacity=$('#synout').style.opacity=1-smooth((b-.07)/.34);
  
  $('#alltag .single').style.opacity=clamp(1.15-1.62*Math.abs(e));
  const reveal=(query,x,range=.53,delay=.08)=>{
@@ -1897,7 +1938,7 @@ function paint(dt=0){
  const frac=clamp(p);
  $('h1').style.transform='translate('+(mx*-32)+'px,'+(my*-23+(journey?frac*H*.26:0))+'px) scale('+(1+(journey?frac*.37:0))+')';
  $('h1').style.opacity=journey?clamp(1-2*frac):1;
- if(Math.abs(p-2)<.91)drawSynapse(current===2?dt:0);
+ if(Math.abs(p-2)<.91)drawSynapse(Math.abs(p-2)<.06?dt:0);
  if(Math.abs(p-4)<.97)medical(clock);
  if(Math.abs(p-6)<.97)ticks(clock);
  let a1=0,a3=0;
@@ -1918,12 +1959,10 @@ function paint(dt=0){
   proj=project(index);
   const out=clamp(-Math.min(0,rects[index].bottom-H)/H),into=clamp(rects[index].top/H);
   if(journey&&index===1&&out>0){
-   const u=delta,v=smooth(u),focus=smooth(u/.76);
-   proj[0]-=W*.46*v;
-   proj[1]=mix(proj[1]-rects[1].top,H*.48,focus);
-   proj[2]*=1+.38*focus;
-   proj[3]-=.27*focus;proj[4]+=.12*focus;
-   opacity=1-smooth((u-.24)/.42)
+   const focus=smooth(delta/.64);
+   proj[2]*=1+.14*focus;
+   proj[3]-=.12*focus;
+   opacity=1-smooth((delta-.06)/.51)
   }else if(journey&&index===3&&into>0){
    let v=smooth(into/.5);proj[2]*=1+.39*v;proj[3]+=v*1.35;proj[1]-=.22*v*H;zoom=v;opacity=1-smooth((v-.5)/.5)
   }else if(journey&&index===4&&out>0){
@@ -1933,7 +1972,7 @@ function paint(dt=0){
  if(!proj||opacity<=.001){stage.hidden=true;return}
  let [tx,ty,sz,ry,rx,rz]=proj;
  const strength=index===0?1:index===3?.38:.62;
- if(!drag){
+ if(!matchMedia('(pointer:coarse)').matches){
   ry+=Math.sin(clock*.32)*.073+mx*.54*strength;rx+=my*.35*strength+Math.sin(clock*.41)*.034;
   ty+=Math.sin(clock*.61)*4+my*30*strength;tx+=mx*40*strength
  }
@@ -1947,7 +1986,7 @@ function paint(dt=0){
  const h=highlight,env=.05+.95*a3;
  const cached=(soft||softwareGL)&&!drag&&angles[index].every(x=>Math.abs(x)<.0001);
  if(cached){
-   const tilt=(Math.sin(clock*.38)*1.65+mx*3)*strength;
+   const tilt=matchMedia('(pointer:coarse)').matches?0:(Math.sin(clock*.38)*1.65+mx*3)*strength;
    stage.style.transform+=' rotate('+tilt+'deg)';
  }
  drawModel(index,rotation(ry,rx,rz),clock,h,env,.08+.92*a1,zoom,medicalOn?1:0,p)
