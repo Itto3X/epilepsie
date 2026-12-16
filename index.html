@@ -810,12 +810,11 @@ html.touch-nav{scroll-snap-type:none;scroll-behavior:auto;overflow-anchor:none}
 <a href="https://gesund.bund.de/epilepsie">gesund.bund.de · Epilepsie</a>
 <a href="https://www.epilepsie-vereinigung.de/">Deutsche Epilepsievereinigung · Alltag und Beratung</a>
 <a href="https://www.gesundheitsinformation.de/was-tun-wenn-jemand-einen-epileptischen-anfall-hat.html">IQWiG · Erste Hilfe</a>
-</div><button id="attribution" class="subtle" style="font-size:12px;margin-top:12px">Bild- und Schriftnachweis</button></template>
-<template id="credits"><h2>Nachweise</h2>
+</div></template>
+<script type="text/plain" id="asset-licenses">
+Gehirn nach Brain for Blender von Anderson Winkler (https://brainder.org/research/brain-for-blender/). Die Oberflächen und die Regionen nach Desikan und Killiany wurden kombiniert, geglättet, vereinfacht und für diese Seite beleuchtet. Original und bearbeitetes Modell unter CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/).
 
-<p>Gehirn nach <a href="https://brainder.org/research/brain-for-blender/">Brain for Blender von Anderson Winkler</a>. Die Oberflächen und die Regionen nach Desikan und Killiany wurden kombiniert, geglättet, vereinfacht und für diese Seite beleuchtet. Original und bearbeitetes Modell unter <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</p>
-<p>Die Farben markieren beispielhafte Netzwerke auf der Hirnrinde. Die Lage im Atlas ist angenähert. Tiefe Strukturen wie der Thalamus sind ausgeblendet. Die Aktivitätsmuster, die Synapse und die EEG-Kurven sind vereinfachte Beispiele. Die Kurven zeigen keine Messdaten. Die Seite dient dem Unterricht und ersetzt keine ärztliche Beratung.</p>
-<details><summary>Schrift und Lizenz</summary><pre>Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter) Inter-Italic[opsz,wght].ttf: Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
+Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter) Inter-Italic[opsz,wght].ttf: Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
@@ -908,8 +907,7 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
-</pre></details>
-</template>
+</script>
 <template id="readout"><div class="tag">Modell · 5 Sekunden</div><h2>Das EEG lesen</h2>
 <p>Der Strich zeigt den Zeitpunkt im Modell. Ziehe ihn über die Kurve. Ein Doppelklick startet den Ablauf wieder. Die Farbe auf dem Gehirn zeigt, welches Netzwerk im Beispiel besonders aktiv ist.</p>
 <h3>Was bedeuten die Kürzel?</h3>
@@ -1286,7 +1284,7 @@ let closing=false;
 function openRef(id){
  $('#modalbody').innerHTML=$('#'+id).innerHTML;$('#modalbody h2').id='modalHeading';
  $$('dialog a').forEach(a=>{a.target='_blank';a.rel='noopener noreferrer'});
- if(id==='refs')$('#attribution').onclick=()=>openRef('credits');
+
  modal.dataset.view=id;modal.style.height='';if(!modal.open)modal.showModal();if(id==='cases')lockCases();modal.scrollTop=0;dirty=true;freezeMedia();
  if(!paused){
   modal.animate([{opacity:0,translate:'0 15px',scale:.974},{opacity:1,translate:'0 0',scale:1}],{duration:320,easing});
